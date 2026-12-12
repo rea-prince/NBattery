@@ -3,8 +3,6 @@
 #include <shellapi.h>
 #include <windef.h>
 
-#include <stdio.h>
-
 #define YOUR_AWESOME_ICON 510
 #define YOUR_AWESOME_TITLE 222
 #define YOUR_AWESOME_DESCRIPTION 007
