@@ -1,6 +1,4 @@
-// #define YOUR_AWESOME_ICON 510
-#define YOUR_AWESOME_TITLE 222
-#define YOUR_AWESOME_DESCRIPTION 007
+#include "resources.h"
 
 // YOUR_AWESOME_ICON ICON "C:/path/to/your/awesome/icon.ico"
 

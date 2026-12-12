@@ -3,5 +3,6 @@
 
 BYTE GetBatteryPercentage();
 void NotifyBattery();
+void AddIcon(HWND hwnd);
 
 #endif

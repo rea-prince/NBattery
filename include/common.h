@@ -12,11 +12,11 @@
 #include <shellapi.h>
 #include <windef.h>
 
+#include "resources.h"
+#include "utils.h"
 
-LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
-
-#define YOUR_AWESOME_ICON 510
-#define YOUR_AWESOME_TITLE 222
-#define YOUR_AWESOME_DESCRIPTION 007
+// other stuff
+#define ID_TRAY_EXIT 6767
+#define WM_TRAYICON (WM_USER + 1)
 
 #endif

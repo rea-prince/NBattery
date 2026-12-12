@@ -1,0 +1,8 @@
+#ifndef RESOURCE_H
+#define RESOURCE_H
+
+#define YOUR_AWESOME_ICON 510
+#define YOUR_AWESOME_TITLE 222
+#define YOUR_AWESOME_DESCRIPTION 7
+
+#endif

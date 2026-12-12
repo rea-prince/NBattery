@@ -1,6 +1,8 @@
 #include "common.h"
-#include "utils.h"
-#include <winbase.h>
+
+NOTIFYICONDATAW notif;
+
+LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 int WINAPI WinMain(
     HINSTANCE hInstance,
@@ -12,7 +14,6 @@ int WINAPI WinMain(
 	// register window class
 
 	const wchar_t CLASS_NAME[]  = L"NBattery Window Class";
-	const wchar_t WindowTitle[]  = L"NBattery";
 
 	WNDCLASS wc = {
 		.lpfnWndProc = WindowProc,
@@ -26,25 +27,20 @@ int WINAPI WinMain(
 	// create window
 
 	HWND hwnd = CreateWindowEx(
-		0,
-		CLASS_NAME,
-		WindowTitle,
-		WS_OVERLAPPEDWINDOW,
-
-		// size and position
-
+		0, CLASS_NAME, L"NBattery", WS_POPUP,
 		CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-
-		NULL,
-		NULL,
-		hInstance,
-		NULL
+		NULL, NULL, hInstance, NULL
 	);
 
 	if (hwnd == NULL)
 		return 0;
 
-	ShowWindow(hwnd, nCmdShow);
+	// add the icon
+
+	AddIcon(hwnd);
+
+	// this will send WM_TIMER
+	SetTimer(hwnd, 1, 300000, NULL); // every 5 minutes
 
 	// run message loop
 
@@ -55,32 +51,50 @@ int WINAPI WinMain(
 		DispatchMessage(&msg);
 	}
 
-	// while (1) {
-	// 	if (GetBatteryPercentage() == 100)
-	// 		NotifyBattery();
-	// 	// stop for 5 mins
-	// 	Sleep(300000);
-	// }
 	return 0;
 }
 
-LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-{
+LRESULT CALLBACK WindowProc(
+	HWND hwnd,
+	UINT uMsg,
+	WPARAM wParam,
+	LPARAM lParam
+) {
 	switch (uMsg) {
-		case WM_DESTROY: {
-			PostQuitMessage(0);
 
+		// quit
+		case WM_DESTROY: {
+			Shell_NotifyIcon(NIM_DELETE, &notif);
+			PostQuitMessage(0);
 		} return 0;
 
-		case WM_PAINT: {
-			PAINTSTRUCT ps;
-			HDC hdc = BeginPaint(hwnd, &ps);
+		// exit menu
+		case WM_TRAYICON: {
+			if (LOWORD(lParam) == WM_RBUTTONUP) {
+				POINT pt;
+				GetCursorPos(&pt);
 
-			// All painting occurs here, between BeginPaint and EndPaint.
+				HMENU menu = CreatePopupMenu();
+				AppendMenu(menu, MF_STRING, ID_TRAY_EXIT, L"Exit");
 
-			FillRect(hdc, &ps.rcPaint, (HBRUSH) (COLOR_WINDOW+1));
+				SetForegroundWindow(hwnd);  // needed so the menu closes when you click away
+				TrackPopupMenu(menu, TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, NULL);
+				PostMessage(hwnd, WM_NULL, 0, 0);
 
-			EndPaint(hwnd, &ps);
+				DestroyMenu(menu);
+			}
+		} return 0;
+
+		// timer end
+		case WM_TIMER: {
+			if (GetBatteryPercentage() == 100)
+				NotifyBattery();
+		} return 0;
+
+		// kill command
+		case WM_COMMAND: {
+			if (LOWORD(wParam) == ID_TRAY_EXIT)
+				DestroyWindow(hwnd);
 		} return 0;
 	}
 	return DefWindowProc(hwnd, uMsg, wParam, lParam);
