@@ -1,7 +1,7 @@
 CC := gcc
 FLAGS := -std=c99 -Wall
 LINKS := -lkernel32 -lshell32 -luser32
-NAME := searchable_battery_app
+NAME := NBattery
 OUT := build
 
 SRC := $(wildcard src/*.c)

@@ -46,7 +46,6 @@ void NotifyBattery()
 
 int main(void)
 {
-	NotifyBattery();
 	while (1) {
 		if (GetBatteryPercentage() == 100)
 			NotifyBattery();
