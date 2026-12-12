@@ -29,17 +29,14 @@ void NotifyBattery()
 		// .hIcon = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(YOUR_AWESOME_ICON)),
 
 		.uFlags = NIF_INFO  | NIF_ICON,
-		// .szTip = "Tooltip wow",
-		// .szInfoTitle = L"BATTERY ALERT!!",
-		// .szInfo = L"wo de pengyou, unplug thy laptop!!!",
 	};
 
 	// loading strings from the resource file
 
-	int title_len = LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_TITLE, notif.szInfoTitle, _countof(notif.szInfoTitle));
-	int desc_len  = LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_DESCRIPTION, notif.szInfo, _countof(notif.szInfo));
+	LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_TITLE, notif.szInfoTitle, _countof(notif.szInfoTitle));
+	LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_DESCRIPTION, notif.szInfo, _countof(notif.szInfo));
 
-	BOOL added = Shell_NotifyIconW(NIM_ADD, &notif);
+	Shell_NotifyIconW(NIM_ADD, &notif);
 	Sleep(5000);
 	Shell_NotifyIconW(NIM_DELETE, &notif);
 }
