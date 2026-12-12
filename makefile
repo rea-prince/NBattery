@@ -1,6 +1,7 @@
 CC := gcc
 FLAGS := -std=c99 -Wall
 LINKS := -lkernel32 -lshell32 -luser32
+INCLUDE := -Iinclude
 NAME := NBattery
 OUT := build
 
@@ -14,7 +15,7 @@ RES := $(OUT)/res.res
 all:
 	mkdir -p build
 	windres $(RSC) -O coff -o $(RES)
-	$(CC) $(FLAGS) $(SRC) $(RES) $(LINKS) -o $(OUT)/$(NAME).exe
+	$(CC) $(FLAGS) $(INCLUDE) $(SRC) $(RES) $(LINKS) -o $(OUT)/$(NAME).exe
 
 clean:
 	rm -rf build

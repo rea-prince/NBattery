@@ -1,53 +1,87 @@
-#define WIN32_LEAN_AND_MEAN
-
-#include <windows.h>
+#include "common.h"
+#include "utils.h"
 #include <winbase.h>
-#include <shellapi.h>
-#include <windef.h>
 
-#define YOUR_AWESOME_ICON 510
-#define YOUR_AWESOME_TITLE 222
-#define YOUR_AWESOME_DESCRIPTION 007
+int WINAPI WinMain(
+    HINSTANCE hInstance,
+    HINSTANCE hPrevInstance,
+    LPSTR lpCmdLine,
+    int nCmdShow
+) {
 
-BYTE GetBatteryPercentage()
-{
-	SYSTEM_POWER_STATUS status = {0};
-	GetSystemPowerStatus(&status);
-	return status.BatteryLifePercent;
-}
+	// register window class
 
-void NotifyBattery()
-{
-	NOTIFYICONDATAW notif = {
-		.cbSize = sizeof(NOTIFYICONDATAW),
-		.uID = 1,
-		.hWnd = GetConsoleWindow(),
+	const wchar_t CLASS_NAME[]  = L"NBattery Window Class";
+	const wchar_t WindowTitle[]  = L"NBattery";
 
-		// change default icon https://learn.microsoft.com/en-us/windows/win32/menurc/about-icons
-		.hIcon = LoadIconW(NULL, (LPCWSTR) IDI_INFORMATION),
-		// or use custom icon
-		// .hIcon = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(YOUR_AWESOME_ICON)),
-
-		.uFlags = NIF_INFO  | NIF_ICON,
+	WNDCLASS wc = {
+		.lpfnWndProc = WindowProc,
+		.hInstance = hInstance,
+		.lpszClassName = CLASS_NAME
 	};
 
-	// loading strings from the resource file
+	if (!RegisterClass(&wc))
+		return 0;
 
-	LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_TITLE, notif.szInfoTitle, _countof(notif.szInfoTitle));
-	LoadStringW(GetModuleHandleW(NULL), YOUR_AWESOME_DESCRIPTION, notif.szInfo, _countof(notif.szInfo));
+	// create window
 
-	Shell_NotifyIconW(NIM_ADD, &notif);
-	Sleep(5000);
-	Shell_NotifyIconW(NIM_DELETE, &notif);
+	HWND hwnd = CreateWindowEx(
+		0,
+		CLASS_NAME,
+		WindowTitle,
+		WS_OVERLAPPEDWINDOW,
+
+		// size and position
+
+		CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+
+		NULL,
+		NULL,
+		hInstance,
+		NULL
+	);
+
+	if (hwnd == NULL)
+		return 0;
+
+	ShowWindow(hwnd, nCmdShow);
+
+	// run message loop
+
+	MSG msg = { };
+
+	while (GetMessage(&msg, NULL, 0, 0) > 0) {
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
+	}
+
+	// while (1) {
+	// 	if (GetBatteryPercentage() == 100)
+	// 		NotifyBattery();
+	// 	// stop for 5 mins
+	// 	Sleep(300000);
+	// }
+	return 0;
 }
 
-int main(void)
+LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
-	while (1) {
-		if (GetBatteryPercentage() == 100)
-			NotifyBattery();
-		// stop for 5 mins
-		Sleep(300000);
+	switch (uMsg) {
+		case WM_DESTROY: {
+			PostQuitMessage(0);
+
+		} return 0;
+
+		case WM_PAINT: {
+			PAINTSTRUCT ps;
+			HDC hdc = BeginPaint(hwnd, &ps);
+
+			// All painting occurs here, between BeginPaint and EndPaint.
+
+			FillRect(hdc, &ps.rcPaint, (HBRUSH) (COLOR_WINDOW+1));
+
+			EndPaint(hwnd, &ps);
+		} return 0;
 	}
-	return 0;
+	return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
