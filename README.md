@@ -1,15 +1,24 @@
-## NBattery
+# NBattery
 
 Notifies if the battery is at 100%.
 
-**Usage**
+## Usage
+
+Via GCC
+
+```bash
+windres -Iinclude res/*.rc -O coff -o build/res.res
+gcc -Wall -std=c99 -Iinclude src/*.c build/res.res -lkernel32 -lshell32 -luser32 -o build/NBattery.exe
+```
+
+Via CMake
 
 ```bash
 cmake -S . -B build
 cmake --build build
 ```
 
-**Customization**
+## Customization
 
 Change to a custom icon by uncommenting line 30 in `src/utils.c` and commenting out line 28.
 Then specify the path to the icon file in `res/res.rc` and recompile with `cmake --build build`.
